@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>User Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .user-container {
+            background-color: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+            width: 360px;
+            text-align: center;
+        }
+
+        .user-container h2 {
+            margin-bottom: 20px;
+        }
+
+        .user-container p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .user-container img {
+            margin-top: 20px;
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .error {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="user-container" id="userContainer">
+        <h2>User Details</h2>
+        <p>Loading...</p>
+    </div>
+
+    <script>
+        function getUserIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('userID');
+        }
+
+        async function fetchUserDetails() {
+            const container = document.getElementById("userContainer");
+            const userId = getUserIdFromUrl();
+            if (!userId) {
+                container.innerHTML = `<p class="error">No user ID provided.</p>`;
+                return;
+            }
+            try {
+                const response = await fetch(`https://dev-user-sapi-ue1ywc.5sc6y6-3.usa-e2.cloudhub.io/users/v1/user/${userId}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                container.innerHTML = `
+                    <h2>User Details</h2>
+                    <p><strong>User ID:</strong> ${data.userID}</p>
+                    <p><strong>Name:</strong> ${data.name}</p>
+                    <p><strong>Email:</strong> ${data.email}</p>
+                   <img src="data:image/jpeg;base64,${data.document}" alt="User Document" />
+                `;
+            } catch (error) {
+                console.error("Error fetching user details:", error);
+                container.innerHTML = `<p class="error">Failed to load user details. Please try again later.</p>`;
+            }
+        }
+
+        fetchUserDetails();
+    </script>
+</body>
+</html>
